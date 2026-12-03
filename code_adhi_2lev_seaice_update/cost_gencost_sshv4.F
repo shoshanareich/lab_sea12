@@ -830,9 +830,14 @@ c--   END loop over irec records for the first time.
                   offset_sum=offset_sum+RA(i,j,bi,bj)
                   num0array(i,j,bi,bj)=0. _d 0
 CSR(
-               elseif ( ( mean_psMtpobs_NUM(i,j,bi,bj) .NE. 0. )
+CSR   one constant offset from tp+ers+gfo together (was tp only), so all
+CSR   three SLA terms below compare etagcm-obs minus the same constant
+CSR               elseif ( ( mean_psMtpobs_NUM(i,j,bi,bj) .NE. 0. )
+CSR     &              ) then
+CSR                  offset=offset+mean_psMtpobs(i,j,bi,bj)
+               elseif ( ( mean_psMslaobs_MSK(i,j,bi,bj) .NE. 0. )
      &              ) then
-                  offset=offset+mean_psMtpobs(i,j,bi,bj)
+                  offset=offset+mean_psMslaobs(i,j,bi,bj)
                   offset_sum=offset_sum + 1. _d 0
 CSR)
                else
@@ -1484,18 +1489,18 @@ CSR     &       - anom_psMslaobs(i,j,bi,bj)
       if ( ersma(i,j,bi,bj)*mean_psMslaobs_MSK(i,j,bi,bj).NE.0. )
      & then
          anom_psMersobs(i,j,bi,bj)=
-     &       etagcm(i,j,bi,bj) - ersob(i,j,bi,bj)
-     &       - mean_psMslaobs(i,j,bi,bj) - slaoffset
-     &       - anom_psMslaobs(i,j,bi,bj)
+     &       etagcm(i,j,bi,bj) - ersob(i,j,bi,bj) - offset
+CSR     &       - mean_psMslaobs(i,j,bi,bj) - slaoffset
+CSR     &       - anom_psMslaobs(i,j,bi,bj)
          anom_ersobs(i,j,bi,bj)=ersob(i,j,bi,bj) - slaoffset
      &       - anom_slaobs(i,j,bi,bj)
       endif
       if ( gfoma(i,j,bi,bj)*mean_psMslaobs_MSK(i,j,bi,bj).NE.0. )
      & then
          anom_psMgfoobs(i,j,bi,bj)=
-     &       etagcm(i,j,bi,bj) - gfoob(i,j,bi,bj)
-     &       - mean_psMslaobs(i,j,bi,bj) - slaoffset
-     &       - anom_psMslaobs(i,j,bi,bj)
+     &       etagcm(i,j,bi,bj) - gfoob(i,j,bi,bj) - offset
+CSR     &       - mean_psMslaobs(i,j,bi,bj) - slaoffset
+CSR     &       - anom_psMslaobs(i,j,bi,bj)
          anom_gfoobs(i,j,bi,bj)=gfoob(i,j,bi,bj) - slaoffset
      &       - anom_slaobs(i,j,bi,bj)
       endif

@@ -66,6 +66,8 @@ ln -s ${datadir}/input_binaries_hires/swot*.nc .
 ln -s ${datadir}/input_binaries_hires/rads_20240101_20240308.nc .
 ln -s ${datadir}/input_binaries_hires/rads_* .
 ln -s ${datadir}/input_binaries_lores/slaerr_03m.bin .
+ln -s ${datadir}/input_binaries_hires/REMSS_MWIROI_v5p1_daily_2024 .
+ln -s ${datadir}/input_binaries_hires/REMSS_MWIROI_err_v5p1_mean_20240104_63d .
 ln -s ${datadir}/input_weights_hires/*_jra3q_weights_2024_deseasonalized.bin .
 ln -s ${datadir}/input_weights_hires/*_jra3q_weights_2024_deseasonalized_minseason.bin .
 ln -s ${datadir}/input_weights_hires/*fromASTE_*.bin .

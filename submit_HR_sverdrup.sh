@@ -58,6 +58,8 @@ ln -s ${datadir}/input_binaries_hires/swot_obsfit_cycles_9thru11_labsea_L3v3_PRO
 ln -s ${datadir}/input_binaries_hires/rads_20240101_20240308.nc .
 ln -s ${datadir}/input_binaries_hires/rads_* .
 ln -s ${datadir}/input_binaries_lores/slaerr_03m.bin .
+ln -s ${datadir}/input_binaries_hires/REMSS_MWIROI_v5p1_daily_2024 .
+ln -s ${datadir}/input_binaries_hires/REMSS_MWIROI_err_v5p1_mean_20240104_63d .
 ln -s ${datadir}/input_weights_hires/*_jra3q_weights_Jan2024_64b_SMOOTHED_removeboundary.bin .
 ln -s ${datadir}/input_weights_hires/*fromASTE_*.bin .
 ln -s ${datadir}/input_binaries_hires/diffkr_r4_HR.bin .

@@ -30,7 +30,41 @@ root_dir = DIRROOT
 
 run_dir = rundirs + '/run_adhi_it' + iter + ext + '/'
 
+
+def follow_namelist(name, nml):
+    """The driver may pass a file name that data.obsfit has since replaced.
+    Convention: the old entry is kept commented out, e.g.
+        # obsfitFiles(2) = 'old_name',
+          obsfitFiles(2) = 'new_name',
+    so look up the slot k the name was (or is) in and return the ACTIVE
+    obsfitFiles(k).  Returns None if the name is not in data.obsfit."""
+    import re
+    pat = re.compile(r"^\s*(#?)\s*obsfitFiles\((\d+)\)\s*=\s*'([^']*)'", re.I)
+    slot, active = None, {}
+    with open(nml) as fh:
+        for line in fh:
+            m = pat.match(line)
+            if not m:
+                continue
+            commented, k, val = m.group(1) == '#', int(m.group(2)), m.group(3)
+            if val == name:
+                slot = k
+            if not commented:
+                active[k] = val
+    return active.get(slot)
+
+
 forward_files = sorted(glob.glob(f"{run_dir}{fname}.*.equi.nc"))
+if not forward_files and os.path.exists(run_dir + 'data.obsfit'):
+    new = follow_namelist(fname, run_dir + 'data.obsfit')
+    if new and new != fname:
+        print(f"make_obsfit_lr_tiles: no {fname}.*.equi.nc in {run_dir}; data.obsfit now "
+              f"names this slot '{new}' -- using that instead")
+        fname = new
+        fnames = [fname, 'ad' + fname]
+        forward_files = sorted(glob.glob(f"{run_dir}{fname}.*.equi.nc"))
+if not forward_files:
+    raise SystemExit(f"make_obsfit_lr_tiles: no {fname}.*.equi.nc in {run_dir}")
 all_tile_datasets = []
 
 ### combine all equi files

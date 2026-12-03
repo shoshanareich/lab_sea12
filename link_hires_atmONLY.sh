@@ -28,6 +28,8 @@ ln -s ${rootdir}/input_binaries_hires/swot*.nc .
 ln -s ${rootdir}/input_binaries_hires/rads_20240101_20240308.nc .
 ln -s ${rootdir}/input_binaries_hires/rads_* .
 ln -s ${rootdir}/input_binaries_lores/slaerr_03m.bin .
+ln -s ${rootdir}/input_binaries_hires/REMSS_MWIROI_v5p1_daily_2024 .
+ln -s ${rootdir}/input_binaries_hires/REMSS_MWIROI_err_v5p1_mean_20240104_63d .
 ln -s ${rootdir}/input_weights_hires/*_jra3q_weights_Jan2024_64b_SMOOTHED_removeboundary.bin .
 ln -s ${rootdir}/input_weights_hires/*fromASTE_*.bin .
 ln -s ${rootdir}/input_binaries_hires/xx_diffkr_effective_it4_r4.bin .

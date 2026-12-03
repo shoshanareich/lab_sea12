@@ -26,9 +26,17 @@ ln -s ${rootdir}/input_binaries_hires/swot*.nc .
 ln -s ${rootdir}/input_binaries_hires/rads_20240101_20240308.nc .
 ln -s ${rootdir}/input_binaries_hires/rads*.nc .
 ln -s ${rootdir}/input_binaries_lores/rads_*_v2_2024* .
+ln -s ${rootdir}/input_binaries_lores/rads_j3_ssh_labsea_96x120_2024 .
+ln -s ${rootdir}/input_binaries_lores/rads_6a_ssh_labsea_96x120_2024 .
+ln -s ${rootdir}/input_binaries_lores/rads_3a_ssh_labsea_96x120_2024 .
+ln -s ${rootdir}/input_binaries_lores/rads_j3_err_20240104_63d_96x120.bin .
+ln -s ${rootdir}/input_binaries_lores/rads_6a_err_20240104_63d_96x120.bin .
+ln -s ${rootdir}/input_binaries_lores/rads_3a_err_20240104_63d_96x120.bin .
 ln -s ${rootdir}/input_weights_lores/*_jra3q_weights_Jan2024_64b_SMOOTHED_removeboundary.bin .
 ln -s ${rootdir}/input_binaries_lores/rads_j3_labsea_96x120_v2_2024 .
 ln -s ${rootdir}/input_binaries_lores/slaerr_03m.bin .
+ln -s ${rootdir}/input_binaries_lores/REMSS_MWIROI_v5p1_daily_lr_2024 .
+ln -s ${rootdir}/input_binaries_lores/REMSS_MWIROI_err_v5p1_mean_20240104_63d_lr .
 ln -s ${rootdir}/input_weights_lores/*fromASTE_*.bin .
 #cp ${runsroot}/run_lo_1yr_jra3q_B/pickup_seaice.0000025920.meta pickup_seaice.0000000001.meta
 #cp ${runsroot}/run_lo_1yr_jra3q_B/pickup_seaice.0000025920.data pickup_seaice.0000000001.data
