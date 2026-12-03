@@ -101,7 +101,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from scipy import signal
 
-sys.path.insert(0, '/home/shoshi/MITgcm_c69j/lab_sea12/mappings')
+sys.path.insert(0, '/nobackupp18/sreich/MITgcm_c69j/lab_sea12/analysis_scripts')
 import plot_swot_spectra as pss
 
 RUNSROOT = pss.RUNSROOT

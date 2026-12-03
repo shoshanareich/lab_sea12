@@ -27,20 +27,29 @@ Run after regenerating the HR weights.  Output is (Nr, Ny_lr, Nx_lr) big-endian
 float64, the layout the LR model's READ_REC_3D_RL expects.
 """
 
+import argparse
 import os
 import sys
 
 import numpy as np
 
-sys.path.append('/home/shoshi/MITgcm_c68r/MITgcm/utils/python/MITgcmutils')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from machine_config import ROOTDIR, DIRROOT, add_mitgcmutils
+add_mitgcmutils()
 from MITgcmutils import rdmds
 
-# ============================== configuration ==============================
-HR_GRID = '/scratch/shoshi/labsea_MG_12/grid_hires_cleanbathy'
-LR_GRID = '/scratch/shoshi/labsea_MG_12/grid_lores_cleanbathy_v2'
+# --suffix _p99cap  reads <HR input stem>_p99cap.bin and writes
+# <LR output stem>_p99cap.bin (see make_capped_ts_weights.py).  Default: none.
+_ap = argparse.ArgumentParser()
+_ap.add_argument('--suffix', default='')
+SUFFIX = _ap.parse_args().suffix
 
-HR_DIR = '/home/shoshi/MITgcm_obsfit/lab_sea12/input_weights_hires/'
-LR_DIR = '/home/shoshi/MITgcm_c69j/lab_sea12/input_weights_lores/'
+# ============================== configuration ==============================
+HR_GRID = DIRROOT + 'grid_hires_cleanbathy'
+LR_GRID = DIRROOT + 'grid_lores_cleanbathy_v2'
+
+HR_DIR = ROOTDIR + '/input_weights_hires/'
+LR_DIR = ROOTDIR + '/input_weights_lores/'
 
 FAC = 4                          # HR cells per LR cell, per direction (2 for 1/6 deg)
 
@@ -48,6 +57,8 @@ FIELDS = {                       # field: (HR input, LR output)
     'T': ('T_wt_fromASTE_HR_removeboundary_v2.bin', 'T_wt_fromASTE_restrictHR_v1.bin'),
     'S': ('S_wt_fromASTE_HR_removeboundary_v2.bin', 'S_wt_fromASTE_restrictHR_v1.bin'),
 }
+FIELDS = {k: (a.replace('.bin', SUFFIX + '.bin'), b.replace('.bin', SUFFIX + '.bin'))
+          for k, (a, b) in FIELDS.items()}
 
 # the file currently named by input_adlo/data.ctrl, for comparison only
 CURRENT_LR = {'T': 'T_wt_fromASTE_removeboundary_v4.bin',

@@ -22,7 +22,7 @@ labsea_load_modules
 #   nprocs = (number of tiles) - (length of blankList)
 # Override below only if you point builddir_* at a different tiling.
 
-iter=0
+iter=2
 itermax=10
 costfactor=0.95
 
@@ -126,6 +126,15 @@ while [ ! ${iter} -gt $itermax ]; do
 #  costnew=`echo $costupdate|awk '{printf "%14.12e\n", $costupdate}'`
 #  echo "costnew = $costnew"
 
+  # Warm-start m1qn3 whenever the previous iteration left an OPWARM file, so
+  # the quasi-Newton memory carries across outer iterations.  OPWARM.opt<iter>
+  # is NOT deleted here for the same reason.
+  if [ -f ${optimdir}/OPWARM.opt${ext2} ]; then
+    coldstart=".FALSE."
+  else
+    coldstart=".TRUE."
+  fi
+
   mv data.optim data.optim_bk
   cat > data.optim <<EOF
     &OPTIM
@@ -138,11 +147,11 @@ while [ ! ${iter} -gt $itermax ]; do
     nupdate=4,
     /
     &M1QN3
-    coldstart = .TRUE.,
+    coldstart = ${coldstart},
     /
 EOF
 
-  \rm OP*
+#  \rm OP*
   ./optim.x > opt_it${ext2}.txt
 
   dir_iter=${workdir_lo}/optim/+it${ext2}

@@ -32,11 +32,11 @@ import plot_swot_spectra_HR_vs_MG as hm
 
 RUNSROOT = pss.RUNSROOT
 OBS_NAME = 'swot_obsfit_cycles_9thru11_labsea_L3v3_sigmaL'
-OBS_FILE = '/home/shoshi/MITgcm_c69j/lab_sea12/input_binaries_hires/' + OBS_NAME + '.nc'
-OUTFILE  = '/home/shoshi/MITgcm_c69j/lab_sea12/figs/swot_spectra_coherence_HR_vs_MG_sigmaL_iter10.pdf'
+OBS_FILE = '/nobackupp18/sreich/MITgcm_c69j/lab_sea12/input_binaries_hires/' + OBS_NAME + '.nc'
+OUTFILE  = '/nobackup/sreich/MITgcm_c69j/lab_sea12/figures/swot_spectra_coherence_HR_vs_MG_sigmaL_iter10.pdf'
 
-HR = RUNSROOT + 'assim_swot_HR_10days_sigmaL/'
-MG = RUNSROOT + 'assim_swot_MG_10days_sigmaL/'
+HR = RUNSROOT + 'assim_swot_HR_10days_sigmaL_spinup6yrs/'
+MG = RUNSROOT + 'assim_swot_MG_10days_sigmaL_spinup6yrs/'
 
 # (label, run dir, iteration, colour, linewidth, linestyle)
 CURVES = [

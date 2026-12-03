@@ -25,19 +25,19 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-RUNSROOT = '/scratch/shoshi/labsea_MG_12/'
-OUTDIR   = '/home/shoshi/MITgcm_c69j/lab_sea12/figs/'
+RUNSROOT = '/nobackupp18/sreich/labsea_runs/'
+OUTDIR   = '/nobackup/sreich/MITgcm_c69j/lab_sea12/figures/'
 OBSNAME  = 'swot_obsfit_cycles_9thru11_labsea_L3v3_sigmaL'
 
-RUNS = [('assim_swot_MG_10days_sigmaL', 'Multi-grid', 'royalblue'),
-        ('assim_swot_HR_10days_sigmaL', 'HR-only',    '#1baf7a')]
+RUNS = [('assim_swot_MG_10days_sigmaL_spinup6yrs', 'Multi-grid', 'royalblue'),
+        ('assim_swot_HR_10days_sigmaL_spinup6yrs', 'HR-only',    '#1baf7a')]
 
 # Figure 1 only: MG continued past iteration 10 with the LR adjoint viscosity
 # switched x1 -> x0.1 (submit_MG_10days_sigmaL_x1tox0.1.sh, cold m1qn3 restart
 # from x1's accepted it0010).  Viscosity enters only the LR adjoint, so fc
 # (HR forward) is comparable across the switch; the continuation's it0010 is
 # bit-identical to x1's.  x1's own it0011 is a rejected trial and is dropped.
-MG_X1, MG_X01 = 'assim_swot_MG_10days_sigmaL', 'assim_swot_MG_10days_sigmaL_x1tox0.1'
+MG_X1, MG_X01 = 'assim_swot_MG_10days_sigmaL_spinup6yrs', 'assim_swot_MG_10days_sigmaL_x1tox0.1'
 VISC_SWITCH = 10
 
 
@@ -87,7 +87,8 @@ def main():
     plt.rcParams.update({'font.size': 13, 'axes.spines.top': False,
                          'axes.spines.right': False, 'pdf.fonttype': 42})
     plot_z2(visc_switch=False)
-    plot_z2(visc_switch=True)
+    if os.path.isdir(os.path.join(RUNSROOT, MG_X01)):
+        plot_z2(visc_switch=True)
     plot_percent_decrease()
 
 
@@ -105,9 +106,6 @@ def plot_z2(visc_switch):
         itmax = max(itmax, int(it.max()))
         ax.plot(it, z2, '-o', color=color, lw=2.4, ms=5.5, label=label)
         print(f'{label:11s} ' + '  '.join(f'{i}:{v:.2f}' for i, v in zip(it, z2)))
-        ax.annotate(f'{z2[-1]:.1f}', (it[-1], z2[-1]), xytext=(8, 0),
-                    textcoords='offset points', va='center', color=color,
-                    fontsize=12, fontweight='bold')
 
     if visc_switch:
         ax.axvline(VISC_SWITCH, color='0.35', ls='--', lw=1.2, zorder=0)

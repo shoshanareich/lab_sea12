@@ -58,8 +58,8 @@ import matplotlib.pyplot as plt
 from scipy import signal
 
 # ============================== configuration ==============================
-RUNSROOT = '/scratch/shoshi/labsea_MG_12/'
-OBS_FILE = ('/home/shoshi/MITgcm_c69j/lab_sea12/input_binaries_hires/'
+RUNSROOT = '/nobackupp18/sreich/labsea_runs/'
+OBS_FILE = ('/nobackupp18/sreich/MITgcm_c69j/lab_sea12/input_binaries_hires/'
             'swot_obsfit_cycles_9thru11_labsea_L3v3.nc')
 OBS_NAME = 'swot_obsfit_cycles_9thru11_labsea_L3v3'
 

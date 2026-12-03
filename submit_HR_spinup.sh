@@ -1,112 +1,168 @@
-#!/bin/bash -x
-#SBATCH -J labseaHRspinup 
-#SBATCH -o labseaHRspinup.%j.out
-#SBATCH -e labseaHRspinup.%j.err
-#SBATCH -t 96:00:00
-#SBATCH -N 7 
-#SBATCH -n 180
+#!/bin/bash
+#PBS -q long
+#PBS -l select=3:ncpus=40:model=sky_ele
+#PBS -l walltime=120:00:00
+#PBS -N HRspinup
+#PBS -j oe
+#PBS -W umask=33
+#PBS -m bea
+# ---------------------------------------------------------------------------
+# submit_HR_spinup.sh -- 20-year high-res forward spinup on pfe
+#
+#   * cold start from LevCli T/S, ocean at rest, no sea ice
+#   * forcing: JRA3Q 2024 repeated (repeatPeriod = 366 d, leap year)
+#   * permanent pickups every 365.25 d; rolling ckptA/B every model month
+#   * monthly-mean diagnostics for EKE, SSH variance and T/S drift
+#
+# Submit from the repo root (PBS spools the script, so it locates the repo
+# through LABSEA_ROOT or PBS_O_WORKDIR):
+#     cd /nobackup/sreich/MITgcm_c69j/lab_sea12 && qsub submit_HR_spinup.sh
+#
+# Each job runs up to ${years_per_job} model years in one mitgcmuv call,
+# then resubmits itself from the newest yearly pickup until ${nyears} are
+# done. Rerunning after a crash also resumes from the newest yearly pickup.
+# Turn off chaining with:  qsub -v RESUBMIT=false submit_HR_spinup.sh
+# ---------------------------------------------------------------------------
 
-#--- 0.load modules ------
-#module purge
-##module load intel openmpi netcdf-fortran
-#module load intel/2023.1.0 openmpi4/4.1.5 phdf5/1.14.1 netcdf-fortran/4.6.0 netcdf/4.9.0 prun
-#echo $LD_LIBRARY_PATH
-
-#ulimit -s hard
-#ulimit -u hard
-
+repo="${LABSEA_ROOT:-${PBS_O_WORKDIR:-$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")}}"
+if [ ! -f "${repo}/machine_config.sh" ]; then
+  echo "submit_HR_spinup.sh: cannot find machine_config.sh in ${repo}" >&2
+  echo "  qsub from the repo root, or pass -v LABSEA_ROOT=<checkout>." >&2
+  exit 1
+fi
+source "${repo}/machine_config.sh"
+labsea_load_modules
 
 #---- set variables ------
-# note: for nprocs, take ntiles - length(blanklist)
-nprocs_hr=180
+# nprocs_hr defaults to 103 in machine_config.sh (32x32 tiles - blankList)
+
+nyears=20
+years_per_job=5               # ~0.7 s/step with the _ad build -> ~20 h/yr;
+                              # 5 yr must fit in the 120 h walltime
+deltaT=300
+secs_per_year=31557600        # 365.25 d
+secs_per_month=2629800        # 365.25 d / 12, so 12 averages tile each year
+steps_per_year=$(( secs_per_year / deltaT ))    # 105192
+total_steps=$(( nyears * steps_per_year ))      # 2103840
+
+RESUBMIT=${RESUBMIT:-true}
 
 jobfile=submit_HR_spinup.sh
 
 #--- set dir ------------
-rootdir=/home/shoshi/MITgcm_c69j/lab_sea12/
-datadir=/home/shoshi/MITgcm_obsfit/lab_sea12/
-scratchdir=/scratch/shoshi/labsea_MG_12/
+builddir=${rootdir}/build_hi_fwd_32x32_mpi
+workdir_hi=${runsroot}/run_hi_spinup_20yrs
 
-builddir=${rootdir}/build_hi_fwd_32x32
+mkdir -p ${workdir_hi}
+cd ${workdir_hi}
 
+#--- find restart point ------
+# Only permanent (yearly) pickups count; ckptA/B are for manual recovery.
+niter0=0
+for f in pickup.[0-9]*.data; do
+  [ -e "$f" ] || continue
+  it=$(echo $f | sed 's/pickup\.0*\([0-9][0-9]*\)\.data/\1/')
+  if [ $(( it % steps_per_year )) -eq 0 ] && [ ${it} -gt ${niter0} ] \
+     && [ -e pickup_seaice.$(printf "%010d" ${it}).data ]; then
+    niter0=${it}
+  fi
+done
 
-workdir_hi=${scratchdir}/run_hi_32x32_1ts
-
-if [ ! -d $workdir_hi ]; then
-  mkdir -p $workdir_hi;
+if [ ${niter0} -ge ${total_steps} ]; then
+  echo "spinup already complete: niter0=${niter0} >= ${total_steps}"
+  exit 0
 fi
 
-cd $workdir_hi
-mkdir diags
+#--- 1. stage inputs (first job only) ---------
+if [ ${niter0} -eq 0 ]; then
+  # link_hires.sh keeps the input file list current with the optimization
+  # runs. Called with iter=0; it also tries to copy mitgcmuv_ad, which the
+  # forward build does not have -- that cp error is harmless.
+  ${rootdir}/link_hires.sh 0 0000 ${workdir_hi} ${builddir}
 
-#--- 6. NAMELISTS ---------
-#ln -s ${datadir}/input_cal/* .
-cp ${rootdir}/input_adhi/* .
-ln -s ${datadir}/input_binaries_hires/bathy_cleaned.bin .
-ln -s ${datadir}/input_binaries_hires/LevCli_temp_480x384_linearv5.labsea1979 .
-ln -s ${datadir}/input_binaries_hires/LevCli_salt_480x384_linearv5.labsea1979 .
-ln -s ${datadir}/input_binaries_exf/* .
-ln -s ${datadir}/input_binaries_hires/ones_64b.bin .
-ln -s ${datadir}/input_binaries_hires/ARGO_WO_2024_PFL_D_labsea_splitcost.nc .
-ln -s ${datadir}/input_weights_hires/*_jra3q_weights_Jan2024_64b_SMOOTHED_removeboundary.bin .
-ln -s ${datadir}/input_weights_hires/*fromASTE_*.bin .
-ln -s ${datadir}/input_binaries_hires/diffkr_r4_HR.bin .
-#cp /scratch/shoshi/labsea_MG_12//run_hi_1yr_jra3q_B/pickup_seaice.0000103680.meta . 
-#cp /scratch/shoshi/labsea_MG_12//run_hi_1yr_jra3q_B/pickup_seaice.0000103680.data .
-#cp /scratch/shoshi/labsea_MG_12//run_hi_1yr_jra3q_B/pickup.0000103680.meta . 
-#cp /scratch/shoshi/labsea_MG_12//run_hi_1yr_jra3q_B/pickup.0000103680.data . 
-cp /scratch/shoshi/labsea_MG_12//run_hi_6mo_Jan24_to_June24/pickup_seaice.0000155520.meta . 
-cp /scratch/shoshi/labsea_MG_12//run_hi_6mo_Jan24_to_June24/pickup_seaice.0000155520.data .
-cp /scratch/shoshi/labsea_MG_12//run_hi_6mo_Jan24_to_June24/pickup.0000155520.meta . 
-cp /scratch/shoshi/labsea_MG_12//run_hi_6mo_Jan24_to_June24/pickup.0000155520.data . 
-cp ${datadir}/input_binaries_hires/smooth2Dscales001_4x.bin ./smooth2Dscales000.data
-cp ${datadir}/input_binaries_hires/smooth2Dscales001_4x.bin ./smooth2Dscales001.data
-cp ${datadir}/input_binaries_hires/smooth3DscalesH001_4x.bin ./smooth3DscalesH001.data
-cp ${datadir}/input_binaries_hires/smooth3DscalesZ001_4x.bin ./smooth3DscalesZ001
-cp ${datadir}/input_binaries_hires/smooth*operator* .
-cp ${datadir}/input_binaries_hires/smooth2Doperator001.meta ./smooth2Doperator000.meta
-cp ${datadir}/input_binaries_hires/smooth2Doperator001.data ./smooth2Doperator000.data
-cp ${datadir}/input_binaries_hires/smooth2Dnorm001.meta ./smooth2Dnorm000.meta
-cp ${datadir}/input_binaries_hires/smooth2Dnorm001.data ./smooth2Dnorm000.data
-cp ${datadir}/input_binaries_hires/smooth*norm* .
-mkdir jra3q
-ln -s /scratch/shared/jra3q/jra3q_*_2024 ./jra3q/
+  # cold start: drop the assimilation pickups link_hires.sh copied in
+  \rm -f pickup.0000000001.* pickup_seaice.0000000001.*
 
-#-- swap out data.ctrl and copy high-res adjustments
-sed -i -e 's/'"doinitxx = .FALSE."'/'"doinitxx = .TRUE."'/g' data.ctrl
-sed -i -e 's/'"doInitXX = .FALSE."'/'"doInitXX = .TRUE."'/g' data.ctrl
-sed -i -e 's/'"doMainPack = .FALSE."'/'"doMainPack = .TRUE."'/g' data.ctrl
-sed -i -e 's/'"doMainUnpack = .TRUE."'/'"doMainUnpack = .FALSE."'/g' data.ctrl
+  # forward-only packages (no ecco/profiles/obsfit/smooth/ctrl)
+  cp -f data.pkg_spinup data.pkg
 
-sed -i -e 's/'"nTimeSteps=18144"'/'"nTimeSteps=1"'/g' data
-sed -i -e 's/'"debugLevel=-1"'/'"debugLevel=1"'/g' data
+  # repeat the 2024 forcing year instead of looking for jra3q_*_2025
+  sed -i -e 's/useExfYearlyFields= .TRUE.,/useExfYearlyFields= .FALSE.,\n repeatPeriod      = 31622400.0,/' data.exf
+  sed -i -e "s|'jra3q/\(jra3q_[A-Za-z0-9_]*\)'|'jra3q/\1_2024'|" data.exf
 
-rm data.exch2
-
-#rm data
-#mv data_spinup data
-rm data.pkg
-mv data.pkg_spinup data.pkg
-#rm data.cal
-#mv data.cal_spinup data.cal
-#rm data.diagnostics
-#cp /scratch/shoshi/labsea_MG_12/run_hi_1yr_jra3q_B/data.diagnostics .
-
-\rm data.optim
-cat > data.optim <<EOF
- &OPTIM
- optimcycle=0,
+  # monthly means: EKE = 0.5*(<u^2>-<u>^2 + <v^2>-<v>^2), SSH variance, T/S
+  cat > data.diagnostics <<EOF
+ &diagnostics_list
+   dumpAtLast = .FALSE.,
+#--- velocity and its square, for EKE
+  frequency(1) = ${secs_per_month}.,
+   fields(1:4,1) = 'UVEL    ','VVEL    ','UVELSQ  ','VVELSQ  ',
+   filename(1) = 'diags/vel_3d_mon',
+#--- temperature and salinity drift
+  frequency(2) = ${secs_per_month}.,
+   fields(1:2,2) = 'THETA   ','SALT    ',
+   filename(2) = 'diags/state_3d_mon',
+#--- SSH mean and variance
+  frequency(3) = ${secs_per_month}.,
+   fields(1:2,3) = 'ETAN    ','ETANSQ  ',
+   filename(3) = 'diags/state_2d_mon',
+ /
+ &DIAG_STATIS_PARMS
  /
 EOF
+fi
 
+#--- 2. per-job time stepping ---------
+nsteps=$(( years_per_job * steps_per_year ))
+if [ $(( niter0 + nsteps )) -gt ${total_steps} ]; then
+  nsteps=$(( total_steps - niter0 ))
+fi
+niter_end=$(( niter0 + nsteps ))
 
-#--- 7. executable --------
-cp -p $builddir/mitgcmuv .
+sed -i -e "s/^ nIter0=.*/ nIter0=${niter0},/" \
+       -e "s/^ nTimeSteps=.*/ nTimeSteps=${nsteps},/" \
+       -e "s/^ pChkptFreq=.*/ pChkptFreq=${secs_per_year}.,/" \
+       -e "s/^ chkptFreq=.*/ chkptFreq=${secs_per_month}.,/" data
 
+# fail loudly rather than run 100 h with the wrong settings
+for check in "^ nIter0=${niter0}," "^ nTimeSteps=${nsteps}," \
+             "^ pChkptFreq=${secs_per_year}\.," "^ chkptFreq=${secs_per_month}\.," \
+             "^ deltaT=${deltaT}\.0,"; do
+  grep -q "${check}" data || { echo "data: missing '${check}'" >&2; exit 1; }
+done
+for check in "useExfYearlyFields= .FALSE.," "repeatPeriod      = 31622400.0," \
+             "'jra3q/jra3q_u10m_2024'"; do
+  grep -qF "${check}" data.exf || { echo "data.exf: missing '${check}'" >&2; exit 1; }
+done
 
+echo "spinup: years $(( niter0 / steps_per_year )) -> $(( niter_end / steps_per_year )) of ${nyears}"
+echo "        nIter0=${niter0} nTimeSteps=${nsteps}"
+
+#--- 3. executable --------
+\rm -f mitgcmuv*
+cp -p ${builddir}/mitgcmuv .
+
+#--- 4. run --------
 set -x
 date > run.MITGCM.timing
-mpiexec -np ${nprocs_hr} ./mitgcmuv > stdout
+labsea_run ${nprocs_hr} ./mitgcmuv > stdout
 date >> run.MITGCM.timing
-cd ..
+set +x
 
+# keep each job's logs; MITgcm overwrites STDOUT.* on every run
+mkdir -p logs
+ext=$(printf "%010d" ${niter0})
+cp -p STDOUT.0000 logs/STDOUT.0000.it${ext}
+cp -p stdout logs/stdout.it${ext}
+cp -p run.MITGCM.timing logs/run.MITGCM.timing.it${ext}
+
+#--- 5. chain the next job ---------
+end_ext=$(printf "%010d" ${niter_end})
+if [ ! -e pickup.${end_ext}.data ] || [ ! -e pickup_seaice.${end_ext}.data ]; then
+  echo "no pickup at ${niter_end}: run did not finish, not resubmitting" >&2
+  exit 1
+fi
+if [ ${niter_end} -lt ${total_steps} ] && [ "${RESUBMIT}" = "true" ]; then
+  cd ${rootdir}
+  qsub -v LABSEA_ROOT=${rootdir},RESUBMIT=${RESUBMIT} ${rootdir}/${jobfile}
+fi

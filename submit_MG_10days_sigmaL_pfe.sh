@@ -79,6 +79,8 @@ for d in ${rootdir} ${scratchdir} ${optimdir} ${builddir_hi} ${builddir_lo} ${sp
   if [ ! -d ${d} ]; then echo "FATAL: missing directory ${d}" >&2; exit 1; fi
 done
 for f in ${spinup_lo}/pickup.${pickup_lo}.data ${spinup_lo}/pickup_seaice.${pickup_lo}.data \
+         ${spinup_lo}/pickup.${pickup_lo}.meta ${spinup_lo}/pickup_seaice.${pickup_lo}.meta \
+         ${spinup_lo}/data \
          ${rootdir}/input_binaries_lores/viscd_${visc}_bottom_topo.bin \
          ${rootdir}/input_binaries_lores/viscz_${visc}_bottom_topo.bin \
          ${rootdir}/input_binaries_hires/${obsfit_name}.nc \
@@ -104,6 +106,28 @@ dd56f375526b0ff4a369e1127243c2b6 ${spinup_lo}/pickup.${pickup_lo}.data
 12df4482a37e22fcea3204f05e870b47 ${spinup_lo}/pickup_seaice.${pickup_lo}.data
 EOF
 ${md5_ok} || exit 1
+
+# every weight file the HR and LR data.ctrl name must exist where the link
+# scripts stage it from -- a missing one aborts the model in MDS_READ_FIELD.
+# The weights are not in the md5 list above, so record theirs for comparison:
+#   on sverdrup, run the same loop and diff against ${scratchdir}/weights_md5.txt
+: > ${scratchdir}/weights_md5.txt
+missing=0
+for res in hires lores; do
+  [ ${res} = hires ] && nl=${rootdir}/input_adhi/data.ctrl || nl=${rootdir}/input_adlo/data.ctrl
+  for w in $(grep -v '^ *#' ${nl} | grep -i '_weight' | cut -d"'" -f2 | sort -u); do
+    f=""
+    for d in input_weights_${res} input_binaries_${res} input_binaries_hires; do
+      [ -e ${rootdir}/${d}/${w} ] && { f=${rootdir}/${d}/${w}; break; }
+    done
+    if [ -z "${f}" ]; then
+      echo "FATAL: ${res} weight ${w} (named in ${nl}) not in input_weights_${res}/" >&2; missing=1
+    else
+      echo "${res} $(md5sum ${f} | cut -d' ' -f1) ${w}" >> ${scratchdir}/weights_md5.txt
+    fi
+  done
+done
+[ ${missing} -eq 0 ] || exit 1
 
 # record which code this ran, for the comparison
 git -C ${rootdir} log -1 --format='%H %ci' > ${scratchdir}/git_version.txt

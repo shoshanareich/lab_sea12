@@ -63,7 +63,7 @@ def main(png_dir, linear):
         else:
             ax.bar(x + off, vals - FLOOR, width=w, bottom=FLOOR, color=col, label=lab, zorder=3)
     if linear:
-        ax.set_ylim(0, 7)
+        ax.set_ylim(0, 8)
         ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter('%d%%'))
     else:
         ax.set_yscale('log')

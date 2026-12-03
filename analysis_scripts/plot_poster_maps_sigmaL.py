@@ -33,17 +33,17 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-sys.path.append('/home/shoshi/MITgcm_c68r/MITgcm/utils/python/MITgcmutils')
+sys.path.append('/nobackupp18/sreich/MITgcm_c68r/MITgcm/utils/python/MITgcmutils')
 from MITgcmutils import rdmds
 
-RUNSROOT = '/scratch/shoshi/labsea_MG_12/'
-HR_RUN   = RUNSROOT + 'assim_swot_HR_10days_sigmaL/'
-MG_RUN   = RUNSROOT + 'assim_swot_MG_10days_sigmaL/'
+RUNSROOT = '/nobackupp18/sreich/labsea_runs/'
+HR_RUN   = RUNSROOT + 'assim_swot_HR_10days_sigmaL_spinup6yrs/'
+MG_RUN   = RUNSROOT + 'assim_swot_MG_10days_sigmaL_spinup6yrs/'
 HR_GRID  = RUNSROOT + 'grid_hires_cleanbathy/'
 LR_GRID  = RUNSROOT + 'grid_lores_cleanbathy_v2/'
 OBSNAME  = 'swot_obsfit_cycles_9thru11_labsea_L3v3_sigmaL'
-OBS_FILE = '/home/shoshi/MITgcm_c69j/lab_sea12/input_binaries_hires/' + OBSNAME + '.nc'
-OUTDIR   = '/home/shoshi/MITgcm_c69j/lab_sea12/figs/'
+OBS_FILE = '/nobackupp18/sreich/MITgcm_c69j/lab_sea12/input_binaries_hires/' + OBSNAME + '.nc'
+OUTDIR   = '/nobackup/sreich/MITgcm_c69j/lab_sea12/figures/'
 
 ITER  = 10
 NX, NY, FAC = 120, 96, 4
