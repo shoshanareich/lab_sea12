@@ -45,13 +45,24 @@ LR_DIR = '/home/shoshi/MITgcm_c69j/lab_sea12/input_weights_lores/'
 FAC = 4                          # HR cells per LR cell, per direction (2 for 1/6 deg)
 
 FIELDS = {                       # field: (HR input, LR output)
-    'T': ('T_wt_fromASTE_HR_removeboundary_v2.bin', 'T_wt_fromASTE_restrictHR_v1.bin'),
-    'S': ('S_wt_fromASTE_HR_removeboundary_v2.bin', 'S_wt_fromASTE_restrictHR_v1.bin'),
+#   'T': ('T_wt_fromASTE_HR_removeboundary_v2.bin', 'T_wt_fromASTE_restrictHR_v1.bin'),
+#   'S': ('S_wt_fromASTE_HR_removeboundary_v2.bin', 'S_wt_fromASTE_restrictHR_v1.bin'),
+    # Dec 2026: HR k=8 shelf-trough tail capped by cap_ts_weights_hr.py
+#   'T': ('T_wt_fromASTE_HR_removeboundary_v2_capped.bin', 'T_wt_fromASTE_restrictHR_v2.bin'),
+#   'S': ('S_wt_fromASTE_HR_removeboundary_v2_capped.bin', 'S_wt_fromASTE_restrictHR_v2.bin'),
+    # Dec 2026: frozen band widened 4 -> 12 HR (1 -> 3 LR) by widen_ts_band_hr.py,
+    # to match the atmospheric gentim2d weights
+    'T': ('T_wt_fromASTE_HR_removeboundary_v2_capped_bnd12.bin', 'T_wt_fromASTE_restrictHR_v2_bnd3.bin'),
+    'S': ('S_wt_fromASTE_HR_removeboundary_v2_capped_bnd12.bin', 'S_wt_fromASTE_restrictHR_v2_bnd3.bin'),
 }
 
 # the file currently named by input_adlo/data.ctrl, for comparison only
-CURRENT_LR = {'T': 'T_wt_fromASTE_removeboundary_v4.bin',
-              'S': 'S_wt_fromASTE_removeboundary_v4.bin'}
+#CURRENT_LR = {'T': 'T_wt_fromASTE_removeboundary_v4.bin',
+#              'S': 'S_wt_fromASTE_removeboundary_v4.bin'}
+#CURRENT_LR = {'T': 'T_wt_fromASTE_restrictHR_v1.bin',
+#              'S': 'S_wt_fromASTE_restrictHR_v1.bin'}
+CURRENT_LR = {'T': 'T_wt_fromASTE_restrictHR_v2.bin',
+              'S': 'S_wt_fromASTE_restrictHR_v2.bin'}
 # ===========================================================================
 
 

@@ -6,7 +6,9 @@
 
  &ECCO_GENCOST_NML
   gencost_barfile(1) = 'm_eta',
-  gencost_datafile(1) = 'rads_j3_labsea',
+#  gencost_datafile(1) = 'rads_j3_labsea',
+# Jason-3, total SSH in cm (SLA + CNES/CLS MDT), mappings/make_rads_obs.py
+  gencost_datafile(1) = 'rads_j3_ssh_labsea',
   gencost_startdate1(1) = 20240101,
   gencost_startdate2(1) = 00000,
   gencost_avgperiod(1)  = 'day',
@@ -17,7 +19,9 @@
   gencost_outputlevel(1)=1,
   mult_gencost(1) = 0.,
 #
-  gencost_datafile(2) = 'rads_sa_labsea',
+#  gencost_datafile(2) = 'rads_sa_labsea',
+# Sentinel-6A (replaces SARAL in the ers slot), total SSH in cm
+  gencost_datafile(2) = 'rads_6a_ssh_labsea',
   gencost_startdate1(2) = 20240101,
   gencost_startdate2(2) = 00000,
   gencost_avgperiod(2)  = 'day',
@@ -28,7 +32,9 @@
   gencost_outputlevel(2)=1,
   mult_gencost(2) = 0.,
 ##
-  gencost_datafile(3) = 'rads_3a_labsea',
+#  gencost_datafile(3) = 'rads_3a_labsea',
+# Sentinel-3A, total SSH in cm
+  gencost_datafile(3) = 'rads_3a_ssh_labsea',
   gencost_startdate1(3) = 20240101,
   gencost_startdate2(3) = 00000,
   gencost_avgperiod(3)  = 'day',
@@ -38,6 +44,20 @@
   gencost_spzero(3) = -9999.,
   gencost_outputlevel(3)=1,
   mult_gencost(3) = 0.,
+#
+  gencost_avgperiod(4) = 'day',
+  gencost_barfile(4)   = 'm_sst_day',
+  gencost_datafile(4)  = 'REMSS_MWIROI_v5p1_daily',
+#  gencost_errfile(4)   = 'REMSS_MWIROI_err_v5p1_mean_20240104_63d',
+  gencost_errfile(4)   = 'REMSS_MWIROI_err_v5p1_mean_20240104_63d_bnd3_d200',
+  gencost_name(4)      = 'sstv4',
+  gencost_spmin(4)     = -1.8,
+  gencost_spzero(4)    = -9999.,
+  gencost_outputlevel(4)=1,
+  mult_gencost(4)      = 0.,
+#
+  gencost_name(5)      = 'sstv4-lsc',
+  mult_gencost(5)      = 0.,
 #
 # gencost_avgperiod(4) = 'day',
 # gencost_barfile(4) = 'm_sst_day',

@@ -42,7 +42,7 @@ C-- Package-specific Options & Macros go here
 # undef ALLOW_SALT0_COST_CONTRIBUTION
 # undef ALLOW_THETA_COST_CONTRIBUTION
 # undef ALLOW_SALT_COST_CONTRIBUTION
-# undef ALLOW_SST_COST_CONTRIBUTION
+#define ALLOW_SST_COST_CONTRIBUTION
 # undef ALLOW_SSS_COST_CONTRIBUTION
 
 CML# define ALLOW_SSH_MEAN_COST_CONTRIBUTION
@@ -106,7 +106,7 @@ C o Generate more text in STDOUT
 
 C-- partially retired options (i.e., only used to set default switch):
 # undef ALLOW_SSH_COST_CONTRIBUTION
-# undef ALLOW_SST_COST_CONTRIBUTION
+#define ALLOW_SST_COST_CONTRIBUTION
 # undef ALLOW_SEAICE_COST_CONTRIBUTION
 
 C allow ???
